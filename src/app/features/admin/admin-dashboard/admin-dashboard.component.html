@@ -1,0 +1,68 @@
+
+<div class="admin-container">
+
+  <header class="admin-header">
+    <div class="brand">
+      <h2>Admin Dashboard</h2>
+      <span>Management Portal</span>
+    </div>
+
+    <div class="admin-profile">
+      <div class="profile-info">
+        <strong>{{ currentUser()?.name }}</strong>
+        <span>Administrator</span>
+      </div>
+
+      <button class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="admin-content">
+
+    <section class="welcome-section">
+      <h1>Welcome, {{ currentUser()?.name }}!</h1>
+      <p>Manage your users, tasks, and system activities.</p>
+    </section>
+
+    <section class="admin-cards">
+
+      <div class="admin-card">
+        <div class="card-icon">✓</div>
+        <h3>Task Management</h3>
+        <p>Create, assign, update, and monitor tasks.</p>
+        <button (click)="openTasks()">Manage Tasks</button>
+      </div>
+
+      <div class="admin-card">
+        <div class="card-icon">♙</div>
+        <h3>User Management</h3>
+        <p>View, add, update, and manage user accounts.</p>
+        <button (click)="openUsers()">Manage Users</button>
+      </div>
+
+    </section>
+
+    <section class="admin-information">
+      <h3>Administrator Information</h3>
+
+      <div class="info-row">
+        <span>Name</span>
+        <strong>{{ currentUser()?.name }}</strong>
+      </div>
+
+      <div class="info-row">
+        <span>Email</span>
+        <strong>{{ currentUser()?.email }}</strong>
+      </div>
+
+      <div class="info-row">
+        <span>Role</span>
+        <strong>Admin</strong>
+      </div>
+    </section>
+
+  </main>
+
+</div>

@@ -1,36 +1,217 @@
+
 <div class="dashboard">
-   <header class="dashboard-header">
-       <h1>Dashboard</h1>
-      
-       @if (currentUser(); as user) {
-           <div class="user-info">
-               <span>Welcome, {{ user.name }}!</span>
-               <button (click)="logout()" class="btn btn-secondary">
-                   Logout
-               </button>
-           </div>
-       }
-   </header>
+  <header class="dashboard-header">
+    <h1>Task Dashboard</h1>
 
+    @if (currentUser(); as user) {
+      <div class="user-info">
+        <span>Welcome, {{ user.name }}!</span>
+        <button (click)="logout()" class="btn btn-secondary">
+          Logout
+        </button>
+      </div>
+    }
+  </header>
 
-   <main class="dashboard-content">
-       <div class="welcome-card">
-           <h2>Welcome to Your Dashboard</h2>
-           @if (currentUser(); as user) {
-               <p>You are logged in as <strong>{{ user.email }}</strong></p>
-               <p>Account created: {{ user.createdAt | date:'medium' }}</p>
-           }
-       </div>
+  <main class="dashboard-content">
 
+    <div class="welcome-card">
+      <h2>Welcome to Your Dashboard</h2>
+      @if (currentUser(); as user) {
+        <p>You are logged in as <strong>{{ user.email }}</strong></p>
+        <p>Account created: {{ user.createdAt | date:'medium' }}</p>
+      }
+    </div>
 
-       <div class="info-card">
-           <h3>Your Authentication Status</h3>
-           <ul>
-               <li>✓ JWT Token stored securely</li>
-               <li>✓ Email verified</li>
-               <li>✓ Protected routes working</li>
-               <li>✓ Automatic token attachment</li>
-           </ul>
-       </div>
-   </main>
+    <div class="info-card">
+      <h3>Your Authentication Status</h3>
+      <ul>
+        <li>✓ JWT Token stored securely</li>
+        <li>✓ Email verified</li>
+        <li>✓ Protected routes working</li>
+        <li>✓ Automatic token attachment</li>
+      </ul>
+    </div>
+
+    <section class="task-section">
+
+      <div class="task-heading">
+        <div>
+          <h2>My Tasks</h2>
+          <p>Manage and organize your daily activities.</p>
+        </div>
+
+        <button class="btn btn-primary" (click)="openAddForm()">
+          + Add New Task
+        </button>
+      </div>
+
+      <div class="task-stats">
+        <div class="stat-card">
+          <span>Total Tasks</span>
+          <h2>{{ totalTasks() }}</h2>
+        </div>
+
+        <div class="stat-card">
+          <span>Pending</span>
+          <h2>{{ pendingTasks() }}</h2>
+        </div>
+
+        <div class="stat-card">
+          <span>Completed</span>
+          <h2>{{ completedTasks() }}</h2>
+        </div>
+      </div>
+
+      @if (successMessage()) {
+        <div class="alert success">{{ successMessage() }}</div>
+      }
+
+      @if (errorMessage()) {
+        <div class="alert error">{{ errorMessage() }}</div>
+      }
+
+      @if (showForm()) {
+        <div class="task-form-card">
+          <h3>{{ editingTaskId() ? 'Edit Task' : 'Create New Task' }}</h3>
+
+          <form (ngSubmit)="saveTask()">
+            <label>Task Title</label>
+            <input
+              type="text"
+              name="title"
+              [(ngModel)]="title"
+              placeholder="Enter task title"
+              required
+            />
+
+            <label>Description</label>
+            <textarea
+              name="description"
+              [(ngModel)]="description"
+              placeholder="Enter task description"
+              rows="3"
+            ></textarea>
+
+            <label>Priority</label>
+            <select name="priority" [(ngModel)]="priority">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+
+            <label>Due Date</label>
+            <input
+              type="date"
+              name="dueDate"
+              [(ngModel)]="dueDate"
+            />
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                {{ editingTaskId() ? 'Update Task' : 'Save Task' }}
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="resetForm()"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <div class="task-toolbar">
+        <input
+          type="search"
+          placeholder="Search tasks..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+        />
+
+        <select
+          [ngModel]="selectedFilter()"
+          (ngModelChange)="selectedFilter.set($event)"
+        >
+          <option value="All">All Tasks</option>
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+
+        <button class="btn btn-secondary" (click)="loadTasks()">
+          Refresh
+        </button>
+      </div>
+
+      @if (loading()) {
+        <p class="loading">Loading tasks...</p>
+      } @else {
+        @if (filteredTasks().length > 0) {
+          <div class="task-list">
+            @for (task of filteredTasks(); track task.id) {
+              <article class="task-card">
+
+                <div class="task-details">
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.description || 'No description' }}</p>
+
+                  <div class="task-meta">
+                    <span class="priority" [class.high]="task.priority === 'High'">
+                      {{ task.priority }} Priority
+                    </span>
+
+                    <span class="status">
+                      {{ task.status }}
+                    </span>
+
+                    @if (task.dueDate) {
+                      <span>
+                        Due: {{ task.dueDate | date:'mediumDate' }}
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                <div class="task-actions">
+                  <select
+                    [ngModel]="task.status"
+                    (ngModelChange)="updateStatus(task, $event)"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+
+                  <button
+                    class="btn btn-secondary"
+                    (click)="editTask(task)"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    class="btn btn-danger"
+                    (click)="deleteTask(task)"
+                  >
+                    Delete
+                  </button>
+                </div>
+
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <h3>No tasks found</h3>
+            <p>Create your first task to get started.</p>
+          </div>
+        }
+      }
+
+    </section>
+  </main>
 </div>

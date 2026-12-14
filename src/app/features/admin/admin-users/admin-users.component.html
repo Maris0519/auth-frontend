@@ -1,0 +1,210 @@
+<div class="admin-users-page">
+
+  <header class="page-header">
+    <div>
+      <h1>User Management</h1>
+      <p>Manage user accounts and access.</p>
+    </div>
+
+    <button class="add-btn" (click)="openAddForm()">
+      + Add User
+    </button>
+  </header>
+
+  <div *ngIf="successMessage" class="alert success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Add / Edit User Form -->
+  <section class="form-card" *ngIf="showForm">
+    <div class="form-header">
+      <h2>{{ editingUserId ? 'Edit User' : 'Create User Account' }}</h2>
+      <button type="button" class="close-btn" (click)="closeForm()">
+        &times;
+      </button>
+    </div>
+
+    <form (ngSubmit)="saveUser()">
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input
+          id="name"
+          type="text"
+          name="name"
+          [(ngModel)]="userForm.name"
+          placeholder="Enter full name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="userForm.email"
+          placeholder="Enter email address"
+          required
+        />
+      </div>
+
+      <div class="form-group" *ngIf="!editingUserId">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="userForm.password"
+          placeholder="Enter password"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="age">Age</label>
+        <input
+          id="age"
+          type="number"
+          name="age"
+          [(ngModel)]="userForm.age"
+          placeholder="Enter age"
+          min="1"
+        />
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeForm()"
+          [disabled]="submitting"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="submitting"
+        >
+          {{ submitting ? 'Saving...' : (editingUserId ? 'Update User' : 'Create User') }}
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- Users Table -->
+  <section class="users-card">
+
+    <div class="table-header">
+      <div>
+        <h2>Registered Users</h2>
+        <p>View and manage user accounts.</p>
+      </div>
+
+      <span class="user-count">
+        {{ users.length }} Users
+      </span>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      Loading users...
+    </div>
+
+    <div *ngIf="!loading && users.length === 0" class="empty-state">
+      <h3>No users found</h3>
+      <p>There are currently no user accounts to display.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading && users.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Email Verification</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>#{{ user.id }}</td>
+
+            <td class="user-name">
+              {{ user.name }}
+            </td>
+
+            <td>{{ user.email }}</td>
+
+            <td>
+              <span class="role-badge" [class.admin-role]="user.role === 'admin'">
+                {{ user.role }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.active]="user.isActive"
+                [class.inactive]="!user.isActive"
+              >
+                {{ user.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="verification-badge"
+                [class.verified]="user.isVerified"
+                [class.unverified]="!user.isVerified"
+              >
+                {{ user.isVerified ? 'Verified' : 'Not Verified' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button
+                  class="edit-btn"
+                  type="button"
+                  (click)="openEditForm(user)"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="toggle-btn"
+                  type="button"
+                  (click)="toggleUserStatus(user)"
+                >
+                  {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                </button>
+
+                <button
+                  class="delete-btn"
+                  type="button"
+                  (click)="deleteUser(user)"
+                >
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>
